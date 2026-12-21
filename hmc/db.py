@@ -14,7 +14,9 @@ CREATE TABLE IF NOT EXISTS books (
     id INTEGER PRIMARY KEY,
     title TEXT NOT NULL,
     pdf_path TEXT NOT NULL UNIQUE,
-    pdf_pages INTEGER NOT NULL
+    pdf_pages INTEGER NOT NULL,
+    fingerprint TEXT,          -- size + hash of the start and end of the file; spots a moved or renamed PDF
+    rendered INTEGER           -- NULL (older databases) / 0 rendering started / 1 finished
 );
 -- One row per page image. A two-page spread in the PDF becomes two rows (half = 'L' / 'R').
 CREATE TABLE IF NOT EXISTS pages (
@@ -76,7 +78,17 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    _migrate(conn)
     return conn
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add columns that databases created by older versions don't have."""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(books)")}
+    for col, decl in (("fingerprint", "TEXT"), ("rendered", "INTEGER")):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE books ADD COLUMN {col} {decl}")
+    conn.commit()
 
 
 def _fts_row(conn: sqlite3.Connection, rid: int) -> None:

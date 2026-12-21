@@ -24,3 +24,8 @@ SPREAD_RATIO = 1.15
 
 # Requests per extraction batch (keeps each batch well under the 256 MB limit).
 BATCH_CHUNK = int(os.environ.get("HMC_BATCH_CHUNK", "250"))
+
+# Measured cost of reading one page image with Message Batches (Dec 2026: $85.85 for 3,426 pages).
+EST_COST_PER_PAGE = float(os.environ.get("HMC_EST_COST_PER_PAGE", "0.025"))
+# How often the one-click update checks on running batches, in seconds.
+POLL_SECONDS = int(os.environ.get("HMC_POLL_SECONDS", "60"))

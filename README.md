@@ -70,7 +70,26 @@ Opus 5.5 at batch prices, expect very roughly $50 to $100 for the one-time read.
 real estimate from your own pages before you commit. To use a cheaper model for the one-time read,
 set `HMC_EXTRACT_MODEL=claude-sonnet-5-5` first.
 
+## Adding new books
+
+Scan the new cookbook to a PDF and save it anywhere inside `C:\Home Master Chef Library`. Then either:
+
+* double-click **Add New Books.bat** in the app folder. It finds the new PDFs, turns their pages into
+  images, shows how many pages there are and what reading them will cost, and asks before spending
+  anything. Then it waits for the results, retries any failed pages once, and prints the new totals.
+* or, in the chat app, open **📚 Add new books** in the sidebar and click **Check for new books**,
+  then **Read N new pages**. Keep the window open while it works, usually 20 to 60 minutes. If it
+  closes, click again and it picks up where it left off.
+
+Only pages that have never been read are sent to Claude, so you only pay for new pages (about
+2.5 cents a page). A PDF that you move or rename is recognised as a book already in the library and
+is not read again.
+
+The same thing from a terminal: `python -m hmc.ingest update`.
+
 ## Chat
+
+Double-click **Start Home Master Chef.bat**, or run:
 
 ```powershell
 streamlit run app.py
